@@ -28,6 +28,10 @@ class All extends Component
 
     public ?string $variablesPreview = null;
 
+    public ?string $developerVariableNames = null;
+
+    public ?string $developerVariableNamesPreview = null;
+
     public string $view = 'normal';
 
     public string $search = '';
@@ -994,9 +998,14 @@ class All extends Component
 
     public function getDevView()
     {
-        $this->variables = $this->formatEnvironmentVariables($this->getEnvironmentVariables(false, false));
+        $variables = $this->getEnvironmentVariables(false, false);
+        $this->variables = $this->formatEnvironmentVariables($variables);
+        $this->developerVariableNames = $this->formatEnvironmentVariableNames($variables);
+
         if ($this->showPreview) {
-            $this->variablesPreview = $this->formatEnvironmentVariables($this->getEnvironmentVariables(true, false));
+            $previewVariables = $this->getEnvironmentVariables(true, false);
+            $this->variablesPreview = $this->formatEnvironmentVariables($previewVariables);
+            $this->developerVariableNamesPreview = $this->formatEnvironmentVariableNames($previewVariables);
         }
     }
 
@@ -1007,6 +1016,14 @@ class All extends Component
         return $variables
             ->reject(fn ($item): bool => $this->isProtectedEnvironmentVariable($item->key))
             ->map(fn ($item) => $this->composeDefaultHint($item).formatEnvVariableForDevView($item, $canViewValues))
+            ->join("\n");
+    }
+
+    private function formatEnvironmentVariableNames($variables): string
+    {
+        return $variables
+            ->reject(fn ($item): bool => $this->isProtectedEnvironmentVariable($item->key))
+            ->pluck('key')
             ->join("\n");
     }
 

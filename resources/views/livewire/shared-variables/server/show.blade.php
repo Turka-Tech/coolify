@@ -7,5 +7,5 @@
         :variables="$server->environment_variables"
         :readOnlyKeys="['COOLIFY_SERVER_UUID', 'COOLIFY_SERVER_NAME']"
         type="server" title="{{ $server->name }}"
-        :view="$view" variablesLabel="Server shared variables" />
+        :view="$view" variablesLabel="Server shared variables" :developerVariableNames="$developerVariableNames" />
 </div>

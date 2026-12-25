@@ -20,6 +20,8 @@ class Show extends Component
 
     public ?string $variables = null;
 
+    public ?string $developerVariableNames = null;
+
     protected $listeners = ['refreshEnvs' => 'refreshEnvs', 'saveKey' => 'saveKey', 'environmentVariableDeleted' => 'refreshEnvs'];
 
     public function saveKey($data)
@@ -76,7 +78,9 @@ class Show extends Component
 
     public function getDevView()
     {
-        $this->variables = $this->formatEnvironmentVariables($this->server->environment_variables->whereNotIn('key', ['COOLIFY_SERVER_UUID', 'COOLIFY_SERVER_NAME'])->sortBy('key'));
+        $variables = $this->server->environment_variables->whereNotIn('key', ['COOLIFY_SERVER_UUID', 'COOLIFY_SERVER_NAME'])->sortBy('key');
+        $this->variables = $this->formatEnvironmentVariables($variables);
+        $this->developerVariableNames = $variables->pluck('key')->join("\n");
     }
 
     private function formatEnvironmentVariables($variables)

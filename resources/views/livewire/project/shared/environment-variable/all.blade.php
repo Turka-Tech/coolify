@@ -65,29 +65,23 @@
                 @endif
             </div>
         @else
-            <form wire:submit.prevent='submit' class="flex w-full flex-col gap-4">
-                @can('manageEnvironment', $resource)
-                    <x-callout type="info" title="Note">
-                        Inline comments with space before # (e.g., <code class="font-mono">KEY=value #comment</code>) are stripped.
-                        To set flags, put <code class="font-mono"># coolify: literal buildtime=false runtime=false</code>
-                        directly above a variable line. Without this line, the flags of a variable do not change.
-                    </x-callout>
-                    <x-forms.textarea rows="10" class="whitespace-pre-wrap font-sans" id="variables"
-                        wire:model="variables" label="Production"></x-forms.textarea>
-                    @if ($showPreview)
-                        <x-forms.textarea rows="10" class="whitespace-pre-wrap font-sans" label="Preview deployments"
-                            id="variablesPreview" wire:model="variablesPreview"></x-forms.textarea>
-                    @endif
-                    <x-unsaved-bar action="submit" />
-                @else
-                    <x-forms.textarea rows="10" class="whitespace-pre-wrap font-sans" id="variables"
-                        wire:model="variables" label="Production" disabled></x-forms.textarea>
-                    @if ($showPreview)
-                        <x-forms.textarea rows="10" class="whitespace-pre-wrap font-sans" label="Preview deployments"
-                            id="variablesPreview" wire:model="variablesPreview" disabled></x-forms.textarea>
-                    @endif
-                @endcan
-            </form>
+            <div class="flex w-full flex-col gap-4">
+                <x-callout type="info" title="Saved values are hidden">
+                    Developer view lists variable names only. Saved values cannot be viewed or changed here.
+                </x-callout>
+                <div class="w-full">
+                    <label for="environment-variable-names" class="mb-1.5 flex h-4 items-center gap-1.5 text-sm font-medium">Production variable names</label>
+                    <textarea id="environment-variable-names" rows="10" readonly disabled
+                        class="input w-full resize-y whitespace-pre-wrap font-mono">{{ $developerVariableNames }}</textarea>
+                </div>
+                @if ($showPreview)
+                    <div class="w-full">
+                        <label for="preview-environment-variable-names" class="mb-1.5 flex h-4 items-center gap-1.5 text-sm font-medium">Preview variable names</label>
+                        <textarea id="preview-environment-variable-names" rows="10" readonly disabled
+                            class="input w-full resize-y whitespace-pre-wrap font-mono">{{ $developerVariableNamesPreview }}</textarea>
+                    </div>
+                @endif
+            </div>
         @endif
     </x-application.settings-section>
 

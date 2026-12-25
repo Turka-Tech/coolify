@@ -94,22 +94,18 @@
                     <x-reicon name="link" class="size-3.5" />
                 </a>
             @endif
-            @if (! $isLocked && ! $isValueHidden)
-                <x-copy-button resolve="$wire.copyValue()" label="Copy value" />
-            @endif
-            {{-- Open modal immediately (Alpine); decrypt value in a follow-up Livewire request. --}}
+            {{-- The saved value stays hidden in the editor. --}}
             <x-modal-input title="Edit environment variable" :closeOutside="false" :wireIgnore="false"
                 wireOpen="editorOpen"
                 @environment-variable-updated.window="if ($event.detail.envId === {{ (int) $env->id }}) modalOpen = false">
                 <x-slot:content>
-                    <button type="button" wire:click="loadValues" data-env-settings-trigger class="icon-button shrink-0"
+                    <button type="button" data-env-settings-trigger class="icon-button shrink-0"
                         title="Edit environment variable" aria-label="Edit environment variable">
                         <x-reicon name="settings" class="size-3.5" />
                     </button>
                 </x-slot:content>
 
-                <form wire:submit="submit" class="flex w-full flex-col gap-4"
-                    x-data="{ isMultiline: $wire.entangle('is_multiline') }">
+                <form wire:submit="submit" class="flex w-full flex-col gap-4">
                     <div class="grid items-end gap-4 sm:grid-cols-2">
                         <x-forms.input id="key" label="Name" :required="$is_redis_credential"
                             :disabled="!$canEditValue || $is_redis_credential || $composeInfo !== null" />
@@ -118,75 +114,15 @@
                             :disabled="!$canUpdate" />
                     </div>
 
-                    <div>
-                        @if ($isValueHidden)
-                            <div class="w-full">
-                                <label for="{{ $this->getId() }}-hidden-value" class="mb-1 flex items-center gap-1 text-sm font-medium">Value</label>
-                                <input id="{{ $this->getId() }}-hidden-value" disabled type="text" value="Hidden (only admins can view)"
-                                    class="input w-full italic !text-neutral-500 dark:!text-neutral-500" />
-                            </div>
-                        @elseif ($isLocked)
-                            <x-forms.input id="newLockedValue" type="password" label="Value" :copyable="false"
-                                placeholder="Hidden after locking. Enter a new value to replace it."
-                                helper="The locked value cannot be shown. Leave this empty to keep it."
-                                :disabled="!$canUpdate || $isDisabled" />
-                        @else
-                            {{-- Multiline: same shell while loading/loaded to avoid layout jump. --}}
-                            <div x-show="isMultiline" x-cloak wire:key="env-show-value-multiline-{{ $env->id }}"
-                                class="w-full">
-                                <label class="mb-1 flex items-center gap-1 text-sm font-medium">
-                                    Value
-                                    @if ($is_redis_credential)
-                                        <x-highlighted text="*" />
-                                    @endif
-                                </label>
-                                @if (!$valuesLoaded)
-                                    <div class="input flex min-h-24 w-full items-start py-2 text-neutral-500 dark:text-fg-dim"
-                                        aria-busy="true">
-                                        <x-loading text="Loading value..." />
-                                    </div>
-                                @else
-                                    <x-forms.textarea id="value" aria-label="Value" class="font-sans" :required="$is_redis_credential"
-                                        :disabled="!$canEditValue" spellcheck />
-                                @endif
-                            </div>
-
-                            {{-- Single-line: keep one label + control shell so label/input gap never changes. --}}
-                            <div x-show="!isMultiline" class="w-full"
-                                wire:key="env-show-value-single-{{ $env->id }}">
-                                <label class="mb-1 flex items-center gap-1 text-sm font-medium">
-                                    Value
-                                    @if ($is_redis_credential)
-                                        <x-highlighted text="*" />
-                                    @endif
-                                </label>
-                                <div class="relative">
-                                    @if (!$valuesLoaded)
-                                        <x-forms.input loading loadingText="Loading value..."
-                                            defaultClass="input input-with-password-toggle" />
-                                    @else
-                                        <x-forms.env-var-input id="value" aria-label="Value" type="password"
-                                            canGate="manageEnvironment" :canResource="$this->resource"
-                                            :required="$is_redis_credential" :disabled="!$canEditValue"
-                                            :placeholder="$composeInfo['default'] ?? null"
-                                            :availableVars="$isSharedVariable ? [] : $this->availableSharedVariables"
-                                            :hasVaultSource="$this->hasSecretManagerSource()"
-                                            :projectUuid="$this->sharedVariableScopes['project']?->uuid"
-                                            :environmentUuid="$this->sharedVariableScopes['environment']?->uuid"
-                                            :serverUuid="$this->sharedVariableScopes['server']?->uuid" />
-                                    @endif
-                                </div>
-                            </div>
-                        @endif
-                        {{-- Keep tip mounted during value load so layout does not jump when decrypt finishes. --}}
-                        @if (!$isSharedVariable && !$isValueHidden && !$isLocked)
-                            <div x-cloak x-show="!isMultiline" wire:key="env-show-value-tip-{{ $env->id }}"
-                                class="mt-1.5 text-xs text-neutral-500 dark:text-fg-faint">
-                                Tip: Type <span
-                                    class="font-mono text-coollabs dark:text-brand-light">{{ '{{' }}</span> to reference
-                                a shared environment variable
-                            </div>
-                        @endif
+                    <div class="w-full">
+                        <label for="{{ $this->getId() }}-hidden-value" class="mb-1 flex items-center gap-1 text-sm font-medium">
+                            Value
+                            @if ($is_redis_credential)
+                                <x-highlighted text="*" />
+                            @endif
+                        </label>
+                        <input id="{{ $this->getId() }}-hidden-value" disabled type="text" value="********"
+                            class="input w-full italic !text-neutral-500 dark:!text-neutral-500" />
                     </div>
 
                     @if ($legacyEscapingChangesValue)
@@ -199,18 +135,17 @@
                     @endif
 
                     @if ($is_shared)
-                        <x-forms.input disabled type="password" id="real_value" label="Resolved value" />
+                        <div class="w-full">
+                            <label for="{{ $this->getId() }}-hidden-resolved-value" class="mb-1 flex items-center gap-1 text-sm font-medium">Resolved value</label>
+                            <input id="{{ $this->getId() }}-hidden-resolved-value" disabled type="text" value="********"
+                                class="input w-full italic !text-neutral-500 dark:!text-neutral-500" />
+                        </div>
                     @endif
                     @if ($composeInfo)
                         <x-callout type="info" title="Used by Docker Compose">
                             Used by: {{ implode(', ', $composeInfo['services']) }}.
                             @if ($composeInfo['default'] !== null)
-                                Compose default: <span class="font-mono">{{ $composeInfo['default'] }}</span>.
-                            @endif
-                            @if ($composeInfo['default'] !== null && !$composeInfo['required'] && $canEditValue && !$isLocked)
-                                <x-forms.button type="button" wire:click="useComposeDefault">
-                                    Use Compose default
-                                </x-forms.button>
+                                Compose default: ********.
                             @endif
                             @if ($composeInfo['required'])
                                 Compose requires this variable to have a value.
@@ -285,7 +220,7 @@
                                     <div wire:key="env-lock-action-{{ $env->id }}">
                                         <x-modal-confirmation title="Lock Environment Variable?" buttonTitle="Lock"
                                             submitAction="lock"
-                                            :actions="['The value will be hidden. You cannot see or copy it again.', 'You can still replace the value with a new one, but you cannot unlock the variable.']"
+                                            :actions="['The value will be marked as a locked secret and remain hidden.', 'You cannot view or replace it in this editor, and you cannot unlock this variable.']"
                                             :confirmWithText="false" :confirmWithPassword="false" step2ButtonText="Lock" />
                                     </div>
                                 @endif
