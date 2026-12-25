@@ -5,6 +5,7 @@
     'title',
     'view',
     'variablesLabel',
+    'developerVariableNames' => '',
     'readOnlyKeys' => [],
 ])
 
@@ -129,7 +130,7 @@
                                         <div class="text-[11px] text-neutral-500 dark:text-fg-dim">Built-in · Read-only</div>
                                     </div>
                                     <span class="env-type-desktop text-[13px] text-neutral-500 dark:text-fg-dim">{{ str($type)->headline() }}</span>
-                                    <span class="min-w-0 truncate font-mono text-[13px]" title="{{ $env->value }}">{{ $env->value }}</span>
+                                    <span class="min-w-0 truncate font-mono text-[13px]">********</span>
                                     <span class="data-table-cell-dash">-</span>
                                     <span class="justify-self-end text-neutral-400 dark:text-fg-faint" title="Built-in variable, managed by Coolify"><x-reicon name="keys" class="size-3.5" /></span>
                                 </div>
@@ -152,20 +153,18 @@
                 <div class="border-b border-neutral-200 p-4 dark:border-white/[0.08]">
                     <div class="mb-2 text-[12px] text-neutral-500 dark:text-fg-dim">Built-in · Read-only</div>
                     @foreach ($variables->whereIn('key', $readOnlyKeys)->sortBy('key') as $env)
-                        <div class="break-all font-mono text-[13px]">{{ $env->key }}={{ $env->value }}</div>
+                        <div class="break-all font-mono text-[13px]">{{ $env->key }}</div>
                     @endforeach
                 </div>
             @endif
-            <form wire:submit="submit" class="flex flex-col gap-4 p-4">
-                <x-unsaved-bar action="submit" />
-                <x-callout type="info" title="Note">
-                    To make a variable literal, put <code class="font-mono"># coolify: literal</code> directly above
-                    its line. Without this line, the flag does not change.
+            <div class="flex flex-col gap-4 p-4">
+                <x-callout type="info" title="Saved values are hidden">
+                    Developer view lists variable names only. Saved values cannot be viewed or changed here.
                 </x-callout>
-                <x-forms.textarea canGate="update" :canResource="$resource" rows="20"
-                    class="whitespace-pre-wrap" id="variables" wire:model="variables" monospace
-                    :label="$variablesLabel" />
-            </form>
+                <label for="shared-variable-names" class="mb-1.5 flex h-4 items-center gap-1.5 text-sm font-medium">Variable names</label>
+                <textarea id="shared-variable-names" rows="20" disabled readonly
+                    class="input scrollbar w-full resize-y whitespace-pre-wrap font-mono">{{ $developerVariableNames }}</textarea>
+            </div>
         @endif
     </x-application.settings-section>
 </div>

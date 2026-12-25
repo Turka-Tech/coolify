@@ -39,14 +39,19 @@
                             @foreach ($sectionChanges as $change)
                                 @php
                                     $changeKey = (string) data_get($change, 'key');
+                                    $isEnvironmentVariable = data_get($change, 'section') === 'environment';
                                     $expandable = data_get($change, 'expandable', false);
-                                    $oldDisplay = (string) data_get($change, 'old_display_value');
-                                    $newDisplay = (string) data_get($change, 'new_display_value');
+                                    $oldDisplay = $isEnvironmentVariable && data_get($change, 'old_display_value') !== '-'
+                                        ? '********'
+                                        : (string) data_get($change, 'old_display_value');
+                                    $newDisplay = $isEnvironmentVariable && data_get($change, 'new_display_value') !== '-'
+                                        ? '********'
+                                        : (string) data_get($change, 'new_display_value');
                                     $oldFull = data_get($change, 'old_full_value') ?? $oldDisplay;
                                     $newFull = data_get($change, 'new_full_value') ?? $newDisplay;
                                     $label = (string) data_get($change, 'label');
                                     $labelTruncated = mb_strlen($label) > 24;
-                                    $rowExpandable = $expandable || $labelTruncated;
+                                    $rowExpandable = ! $isEnvironmentVariable && ($expandable || $labelTruncated);
                                 @endphp
 
                                 <div
@@ -78,7 +83,7 @@
                                     </div>
 
                                     <div class="min-w-0 text-red-600 dark:text-red-400">
-                                        @if ($expandable)
+                                        @if ($expandable && ! $isEnvironmentVariable)
                                             <div class="break-words"
                                                 :class="expandedRows[@js($changeKey)] ? 'whitespace-pre-wrap' : 'truncate'"
                                                 x-text="expandedRows[@js($changeKey)] ? @js($oldFull) : @js($oldDisplay)">
@@ -93,7 +98,7 @@
                                     </div>
 
                                     <div class="min-w-0 text-emerald-600 dark:text-emerald-400">
-                                        @if ($expandable)
+                                        @if ($expandable && ! $isEnvironmentVariable)
                                             <div class="break-words"
                                                 :class="expandedRows[@js($changeKey)] ? 'whitespace-pre-wrap' : 'truncate'"
                                                 x-text="expandedRows[@js($changeKey)] ? @js($newFull) : @js($newDisplay)">
